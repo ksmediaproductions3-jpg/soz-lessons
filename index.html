@@ -76,7 +76,7 @@ main{max-width:640px;margin:0 auto;padding:14px}
 <script src="https://www.youtube.com/iframe_api"></script>
 <script>
 // ---- Settings: change the playlist here ----
-var PLAYLIST = 'PLPEa06hj9F80';
+var PLAYLIST = 'UUJ289cHraJ5n3-IzQEljRLw'; // all uploads of @SoundsofZion77, newest first
 var DONE_AT = 0.9; // lesson is completed at 90% watched
 
 var $ = function(id){return document.getElementById(id)};
@@ -112,13 +112,12 @@ window.onYouTubeIframeAPIReady = function(){
   });
 };
 function onReady(){
-  if(S.ids.length){ start(); return; }
   player.cuePlaylist({listType:'playlist', list:PLAYLIST});
   var tries = 0;
   var iv = setInterval(function(){
     var ids = player.getPlaylist && player.getPlaylist();
     if(ids && ids.length){ clearInterval(iv); S.ids = ids; save(); start(); }
-    else if(++tries > 20){ clearInterval(iv); $('now').textContent='Lessons could not load'; $('msg').textContent='Check your internet connection and the playlist link, then reopen the app.'; }
+    else if(++tries > 20){ clearInterval(iv); if(S.ids.length){ start(); return; } $('now').textContent='Lessons could not load'; $('msg').textContent='Check your internet connection and the playlist link, then reopen the app.'; }
   }, 500);
 }
 function start(){
