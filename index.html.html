@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#16283f">
+<title>Sounds of Zion</title>
+<style>
+:root{--ink:#16283f;--bg:#eef1f4;--card:#fff;--gold:#c8901a;--ok:#1d8a52;--mute:#5d6b7c;--line:#d9dfe6}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;padding-bottom:40px}
+header{background:var(--ink);color:#fff;padding:18px 16px 14px;display:flex;justify-content:space-between;align-items:flex-end;gap:10px}
+h1{margin:0;font:700 24px/1.1 Georgia,serif}
+header small{display:block;color:#aebbd0;margin-top:4px;font-size:13px}
+button{font:inherit;border:0;border-radius:10px;padding:10px 14px;background:var(--gold);color:#fff;font-weight:600;cursor:pointer}
+button.ghost{background:transparent;border:1px solid var(--line);color:var(--ink)}
+button:focus-visible,input:focus-visible,.lesson:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+main{max-width:640px;margin:0 auto;padding:14px}
+.player{position:relative;padding-top:56.25%;background:#000;border-radius:12px;overflow:hidden}
+.player iframe,.player>div{position:absolute;inset:0;width:100%;height:100%}
+#now{margin:12px 2px 4px;font-weight:700}
+.bar{height:8px;background:var(--line);border-radius:8px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--gold);width:0;transition:width .4s}
+.bar.done i{background:var(--ok)}
+#nowpct{font-size:13px;color:var(--mute);margin:4px 2px 14px}
+.lesson{display:flex;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:8px;cursor:pointer}
+.lesson.on{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold) inset}
+.lesson .n{flex:none;width:34px;height:34px;border-radius:50%;background:var(--bg);display:grid;place-items:center;font-weight:700}
+.lesson.ok .n{background:var(--ok);color:#fff}
+.lesson .t{flex:1;min-width:0}
+.lesson .t b{display:block;font-weight:600}
+.lesson .t span{font-size:13px;color:var(--mute)}
+.lesson .bar{margin-top:6px;height:5px}
+#msg{color:var(--mute);text-align:center;padding:20px}
+.ov{position:fixed;inset:0;background:rgba(22,40,63,.96);color:#fff;display:none;overflow:auto;padding:24px 18px;z-index:9}
+.ov.show{display:block}
+.ov .in{max-width:520px;margin:0 auto}
+.ov input{width:100%;font:inherit;padding:14px;border-radius:10px;border:0;margin:14px 0}
+.big{font:700 34px/1.15 Georgia,serif;margin:6px 0}
+.row{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid #31496a}
+.row .s{white-space:nowrap}
+.row.y .s{color:#6fe0a2}
+.row.p .s{color:#ffd37a}
+@media (prefers-reduced-motion:reduce){.bar i{transition:none}}
+</style>
+</head>
+<body>
+<header>
+  <div><h1>Sounds of Zion</h1><small id="who"></small></div>
+  <button id="teach">Show teacher</button>
+</header>
+<main>
+  <div class="player"><div id="yt"></div></div>
+  <div id="now">Loading lessons…</div>
+  <div class="bar" id="nowbar"><i></i></div>
+  <div id="nowpct"></div>
+  <div id="list"></div>
+  <div id="msg"></div>
+</main>
+
+<div class="ov" id="nameov"><div class="in">
+  <div class="big">Welcome</div>
+  <p>Type your name. Your teacher will see it when you show your progress in class.</p>
+  <input id="nameinp" placeholder="Your name" autocomplete="name" maxlength="40">
+  <button id="namesave">Save and start</button>
+</div></div>
+
+<div class="ov" id="teachov"><div class="in">
+  <div id="tname" class="big"></div>
+  <div id="tsum" style="font-size:18px"></div>
+  <div id="tnow" style="color:#aebbd0;font-size:14px;margin:4px 0 10px"></div>
+  <div id="trows"></div>
+  <p style="display:flex;gap:10px;margin-top:20px"><button id="tclose">Close</button><button class="ghost" id="trename" style="color:#fff;border-color:#4a6288">Change name</button></p>
+</div></div>
+
+<script src="https://www.youtube.com/iframe_api"></script>
+<script>
+// ---- Settings: change the playlist here ----
+var PLAYLIST = 'PLPEa06hj9F80';
+var DONE_AT = 0.9; // lesson is completed at 90% watched
+
+var $ = function(id){return document.getElementById(id)};
+var KEY = 'soz-v1';
+var S;
+try { S = JSON.parse(localStorage.getItem(KEY)) } catch(e){}
+S = S || {name:'', p:{}, ids:[], titles:{}};
+S.p = S.p || {}; S.ids = S.ids || []; S.titles = S.titles || {};
+function save(){ try{localStorage.setItem(KEY, JSON.stringify(S))}catch(e){} }
+
+var player, cur = -1, watched = {}, last = null, ticks = 0;
+
+function rec(id){
+  if(!S.p[id]) S.p[id] = {w:[], t:0, d:0, done:''};
+  return S.p[id];
+}
+function setOf(id){
+  if(!watched[id]){ var o={}; rec(id).w.forEach(function(s){o[s]=1}); watched[id]=o; }
+  return watched[id];
+}
+function pct(id){
+  var r = S.p[id]; if(!r || !r.d) return 0;
+  return Math.min(1, Object.keys(setOf(id)).length / r.d);
+}
+function today(){ return new Date().toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'}) }
+
+// ---- Player ----
+window.onYouTubeIframeAPIReady = function(){
+  player = new YT.Player('yt', {
+    width:'100%', height:'100%',
+    playerVars:{playsinline:1, rel:0, modestbranding:1},
+    events:{onReady:onReady, onStateChange:onState}
+  });
+};
+function onReady(){
+  if(S.ids.length){ start(); return; }
+  player.cuePlaylist({listType:'playlist', list:PLAYLIST});
+  var tries = 0;
+  var iv = setInterval(function(){
+    var ids = player.getPlaylist && player.getPlaylist();
+    if(ids && ids.length){ clearInterval(iv); S.ids = ids; save(); start(); }
+    else if(++tries > 20){ clearInterval(iv); $('now').textContent='Lessons could not load'; $('msg').textContent='Check your internet connection and the playlist link, then reopen the app.'; }
+  }, 500);
+}
+function start(){
+  S.ids.forEach(loadTitle);
+  render();
+  var first = 0;
+  for(var i=0;i<S.ids.length;i++){ if(!S.p[S.ids[i]] || !S.p[S.ids[i]].done){ first=i; break; } }
+  select(first, false);
+  if(!S.name) $('nameov').classList.add('show');
+}
+function loadTitle(id){
+  if(S.titles[id]) return;
+  fetch('https://noembed.com/embed?url='+encodeURIComponent('https://www.youtube.com/watch?v='+id))
+    .then(function(r){return r.json()})
+    .then(function(j){ if(j.title){ S.titles[id]=j.title; save(); render(); } })
+    .catch(function(){});
+}
+function title(i){ return S.titles[S.ids[i]] || 'Lesson '+(i+1); }
+
+function select(i, play){
+  if(cur>=0) save();
+  cur = i; last = null;
+  var id = S.ids[i], r = rec(id);
+  var at = (r.done || !r.t) ? 0 : Math.max(0, r.t-3);
+  var o = {videoId:id, startSeconds:at};
+  if(play) player.loadVideoById(o); else player.cueVideoById(o);
+  render();
+}
+function onState(e){
+  if(e.data === 0 && cur>=0){ tick(); }
+  if(e.data !== 1){ last = null; save(); }
+  if(e.data === 0 && cur < S.ids.length-1){ setTimeout(function(){ select(cur+1, true) }, 1200); }
+}
+
+// ---- Tracking: only seconds actually played in order count ----
+setInterval(function(){
+  if(!player || !player.getPlayerState || player.getPlayerState() !== 1) return;
+  tick();
+}, 1000);
+function tick(){
+  if(cur < 0) return;
+  var id = S.ids[cur], r = rec(id);
+  var t = player.getCurrentTime(), d = player.getDuration();
+  if(d > 0) r.d = Math.floor(d);
+  if(last !== null && t - last >= 0 && t - last <= 2.5){
+    setOf(id)[Math.floor(t)] = 1;
+  }
+  last = t; r.t = Math.floor(t);
+  r.w = Object.keys(setOf(id)).map(Number);
+  if(!r.done && pct(id) >= DONE_AT){ r.done = today(); }
+  if(++ticks % 5 === 0) save();
+  paintNow();
+  paintRow(cur);
+}
+
+// ---- UI ----
+function paintNow(){
+  if(cur<0) return;
+  var id = S.ids[cur], p = Math.round(pct(id)*100), r = S.p[id]||{};
+  $('now').textContent = (cur+1)+'. '+title(cur);
+  $('nowbar').className = 'bar'+(r.done?' done':'');
+  $('nowbar').firstChild.style.width = (r.done?100:p)+'%';
+  $('nowpct').textContent = r.done ? 'Completed on '+r.done : p+'% watched';
+}
+function rowHTML(i){
+  var id = S.ids[i], r = S.p[id]||{}, p = Math.round(pct(id)*100);
+  var sub = r.done ? 'Completed '+r.done : (p ? p+'% watched' : 'Not started');
+  return '<div class="n">'+(r.done?'✓':(i+1))+'</div><div class="t"><b>'+esc(title(i))+'</b><span>'+sub+'</span><div class="bar'+(r.done?' done':'')+'"><i style="width:'+(r.done?100:p)+'%"></i></div></div>';
+}
+function render(){
+  var h = $('list'); h.innerHTML = '';
+  S.ids.forEach(function(id,i){
+    var d = document.createElement('div');
+    d.className = 'lesson'+(S.p[id]&&S.p[id].done?' ok':'')+(i===cur?' on':'');
+    d.id = 'r'+i; d.tabIndex = 0; d.innerHTML = rowHTML(i);
+    d.onclick = function(){ select(i, true) };
+    d.onkeydown = function(e){ if(e.key==='Enter'){ select(i,true) } };
+    h.appendChild(d);
+  });
+  $('who').textContent = S.name ? 'Hello, '+S.name : '';
+  paintNow();
+}
+function paintRow(i){
+  var d = $('r'+i); if(!d) return;
+  var id = S.ids[i];
+  d.className = 'lesson'+(S.p[id]&&S.p[id].done?' ok':'')+(i===cur?' on':'');
+  d.innerHTML = rowHTML(i);
+}
+function esc(s){ return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]}) }
+
+// ---- Name ----
+$('namesave').onclick = function(){
+  var v = $('nameinp').value.trim();
+  if(!v){ $('nameinp').focus(); return; }
+  S.name = v; save(); $('nameov').classList.remove('show'); render();
+  if($('teachov').classList.contains('show')) showTeacher();
+};
+$('nameinp').onkeydown = function(e){ if(e.key==='Enter') $('namesave').click() };
+
+// ---- Show teacher ----
+function showTeacher(){
+  tick && cur>=0 && player && player.getPlayerState && player.getPlayerState()===1 && tick();
+  save();
+  var done = 0, rows = '';
+  S.ids.forEach(function(id,i){
+    var r = S.p[id]||{}, p = Math.round(pct(id)*100);
+    if(r.done) done++;
+    var st = r.done ? '✅ '+r.done : (p ? '⏳ '+p+'%' : 'Not done');
+    rows += '<div class="row '+(r.done?'y':(p?'p':''))+'"><span>'+(i+1)+'. '+esc(title(i))+'</span><span class="s">'+st+'</span></div>';
+  });
+  $('tname').textContent = S.name || 'No name yet';
+  $('tsum').textContent = done+' of '+S.ids.length+' lessons completed';
+  $('tnow').textContent = 'Shown on '+new Date().toLocaleString();
+  $('trows').innerHTML = rows;
+  $('teachov').classList.add('show');
+}
+$('teach').onclick = showTeacher;
+$('tclose').onclick = function(){ $('teachov').classList.remove('show') };
+$('trename').onclick = function(){ $('nameinp').value = S.name; $('nameov').classList.add('show'); $('nameinp').focus(); };
+document.addEventListener('visibilitychange', function(){ if(document.hidden) save(); });
+window.addEventListener('pagehide', save);
+</script>
+</body>
+</html>
