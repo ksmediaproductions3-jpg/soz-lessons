@@ -1,0 +1,318 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#16283f">
+<title>Sounds of Zion</title>
+<style>
+:root{--ink:#16283f;--bg:#eef1f4;--card:#fff;--gold:#c8901a;--ok:#1d8a52;--mute:#5d6b7c;--line:#d9dfe6}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;padding-bottom:40px}
+header{background:var(--ink);color:#fff;padding:18px 16px 14px;display:flex;justify-content:space-between;align-items:flex-end;gap:10px}
+h1{margin:0;font:700 24px/1.1 Georgia,serif}
+header small{display:block;color:#aebbd0;margin-top:4px;font-size:13px}
+button{font:inherit;border:0;border-radius:10px;padding:10px 14px;background:var(--gold);color:#fff;font-weight:600;cursor:pointer}
+button:focus-visible,input:focus-visible,.lesson:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+main{max-width:640px;margin:0 auto;padding:14px}
+.player{position:relative;padding-top:56.25%;background:#000;border-radius:12px;overflow:hidden}
+.player iframe,.player>div{position:absolute;inset:0;width:100%;height:100%}
+#now{margin:12px 2px 4px;font-weight:700}
+.bar{height:8px;background:var(--line);border-radius:8px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--gold);width:0;transition:width .4s}
+.bar.done i{background:var(--ok)}
+#nowpct{font-size:13px;color:var(--mute);margin:4px 2px 10px}
+#err{display:none;background:#fff4e0;border:1px solid var(--gold);border-radius:10px;padding:10px;margin-bottom:10px;font-size:14px}
+#tabs{display:flex;gap:8px;overflow-x:auto;padding:4px 0 12px;scrollbar-width:thin}
+#tabs button{flex:none;background:var(--card);color:var(--ink);border:1px solid var(--line);font-weight:600;font-size:14px;padding:8px 12px}
+#tabs button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+#tabs span{opacity:.65;font-weight:400;margin-left:4px}
+.lesson{display:flex;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:8px;cursor:pointer}
+.lesson.on{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold) inset}
+.lesson .n{flex:none;width:34px;height:34px;border-radius:50%;background:var(--bg);display:grid;place-items:center;font-weight:700;font-size:14px}
+.lesson.ok .n{background:var(--ok);color:#fff}
+.lesson .t{flex:1;min-width:0}
+.lesson .t b{display:block;font-weight:600}
+.lesson .t span{font-size:13px;color:var(--mute)}
+.lesson .bar{margin-top:6px;height:5px}
+#msg{color:var(--mute);text-align:center;padding:20px}
+#hold{position:fixed;left:-9999px;top:0;width:200px;height:200px}
+.ov{position:fixed;inset:0;background:rgba(22,40,63,.97);color:#fff;display:none;overflow:auto;padding:24px 18px;z-index:9}
+.ov.show{display:block}
+.ov .in{max-width:520px;margin:0 auto}
+.ov input{width:100%;font:inherit;padding:14px;border-radius:10px;border:0;margin:14px 0}
+.big{font:700 34px/1.15 Georgia,serif;margin:6px 0}
+.row{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid #31496a}
+.row .s{white-space:nowrap}
+.row.y .s{color:#6fe0a2}
+.row.p .s{color:#ffd37a}
+h3{margin:18px 0 4px;font-size:15px;color:#aebbd0;font-weight:600}
+@media (prefers-reduced-motion:reduce){.bar i{transition:none}}
+</style>
+</head>
+<body>
+<header>
+  <div><h1>Sounds of Zion</h1><small id="who"></small></div>
+  <button id="teach">Show teacher</button>
+</header>
+<main>
+  <div class="player"><div id="yt"></div></div>
+  <div id="now">Loading videos…</div>
+  <div class="bar" id="nowbar"><i></i></div>
+  <div id="nowpct"></div>
+  <div id="err"></div>
+  <div id="tabs"></div>
+  <div id="list"></div>
+  <div id="msg"></div>
+</main>
+<div id="hold"></div>
+
+<div class="ov" id="nameov"><div class="in">
+  <div class="big">Welcome</div>
+  <p>Type your name. Your teacher will see it when you show your progress in class.</p>
+  <input id="nameinp" placeholder="Your name" autocomplete="name" maxlength="40">
+  <button id="namesave">Save and start</button>
+</div></div>
+
+<div class="ov" id="teachov"><div class="in">
+  <div id="tname" class="big"></div>
+  <div id="tsum" style="font-size:18px"></div>
+  <div id="tnow" style="color:#aebbd0;font-size:14px;margin:4px 0 10px"></div>
+  <div id="trows"></div>
+  <p style="display:flex;gap:10px;margin-top:20px"><button id="tclose">Close</button><button id="trename" style="background:transparent;border:1px solid #4a6288">Change name</button></p>
+</div></div>
+
+<script src="https://www.youtube.com/iframe_api"></script>
+<script>
+// ---- Settings: add or remove playlists here ----
+var LISTS = [
+  {k:'all', n:'All videos', id:'UUJ289cHraJ5n3-IzQEljRLw'}, // every upload of @SoundsofZion77 (latest 200), newest first
+  {k:'beh', n:'Beholding', id:'PLPEa06hj9F80'},
+  {k:'bil', n:'BiLingual English-Telugu', id:'PLOtKP6-cQ6A4'},
+  {k:'hea', n:'Healings, Encounters, Deliverance', id:'PLuxrK5dIgusOqqGbv9oShKz0ekbfZc6Pf'},
+  {k:'soa', n:'Soaking Worship', id:'PLuxrK5dIgusNoRPYx4zixX1C0HJh9K_oe'},
+  {k:'ekk', n:'EKKLESIA', id:'PLuxrK5dIgusNofME2mwAdPy_a2lw3EycC'},
+  {k:'pre', n:'Prem Samuel', id:'PLuxrK5dIgusOzwwMbIDXi-InsllLR1eQV'},
+  {k:'kin', n:'Kingdom Mindset', id:'PLuxrK5dIgusN7WjSe_crHQtkwCDLrVikC'}
+];
+var DONE_AT = 0.9; // completed at 90% watched
+
+var $ = function(id){return document.getElementById(id)};
+var KEY = 'soz-v1';
+var S;
+try { S = JSON.parse(localStorage.getItem(KEY)) } catch(e){}
+S = S || {};
+S.name = S.name || ''; S.p = S.p || {}; S.titles = S.titles || {}; S.lists = S.lists || {}; S.last = S.last || '';
+function save(){ try{localStorage.setItem(KEY, JSON.stringify(S))}catch(e){} }
+
+var player, cur = '', curTab = 'all', tab = 'all', watched = {}, last = null, ticks = 0, started = false;
+
+function rec(id){ if(!S.p[id]) S.p[id] = {w:[], t:0, d:0, done:''}; return S.p[id]; }
+function setOf(id){
+  if(!watched[id]){ var o={}; rec(id).w.forEach(function(s){o[s]=1}); watched[id]=o; }
+  return watched[id];
+}
+function pct(id){
+  var r = S.p[id]; if(!r || !r.d) return 0;
+  return Math.min(1, Object.keys(setOf(id)).length / r.d);
+}
+function today(){ return new Date().toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'}) }
+function esc(s){ return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]}) }
+function title(id){ return S.titles[id] || 'Video'; }
+function ids(k){ return S.lists[k] || []; }
+
+// ---- Player ----
+window.onYouTubeIframeAPIReady = function(){
+  player = new YT.Player('yt', {
+    width:'100%', height:'100%',
+    playerVars:{playsinline:1, rel:0, modestbranding:1},
+    events:{onReady:onReady, onStateChange:onState, onError:onError}
+  });
+};
+function onReady(){
+  renderTabs(); render();
+  if(!S.name) $('nameov').classList.add('show');
+  var i = 0;
+  (function next(){
+    if(i >= LISTS.length){ return; }
+    var L = LISTS[i++];
+    fetchList(L, function(arr){
+      if(arr && arr.length){ S.lists[L.k] = arr; save(); }
+      if(L.k === 'all' && !started){ begin(); }
+      renderTabs(); if(L.k === tab) render();
+      next();
+    });
+  })();
+  setTimeout(function(){ if(!started){ begin(); } }, 15000);
+}
+function fetchList(L, done){
+  var div = document.createElement('div'); $('hold').appendChild(div);
+  var p, tries = 0, fin = false;
+  function end(arr){ if(fin) return; fin = true; try{p.destroy()}catch(e){} done(arr); }
+  p = new YT.Player(div, {width:200, height:200, events:{
+    onReady:function(){
+      p.cuePlaylist({listType:'playlist', list:L.id});
+      var iv = setInterval(function(){
+        var a = p.getPlaylist && p.getPlaylist();
+        if(a && a.length){ clearInterval(iv); end(a); }
+        else if(++tries > 24){ clearInterval(iv); end(null); }
+      }, 500);
+    },
+    onError:function(){ end(null); }
+  }});
+}
+function begin(){
+  started = true;
+  var id = S.last && S.last.length ? S.last : (ids('all')[0] || ids(tab)[0]);
+  if(id){ select(id, false, 'all'); }
+  else { $('now').textContent = 'Videos could not load'; $('msg').textContent = 'Check your internet connection, then reopen the app.'; }
+}
+function select(id, play, fromTab){
+  if(cur) save();
+  cur = id; curTab = fromTab || tab; last = null; S.last = id;
+  $('err').style.display = 'none';
+  var r = rec(id), at = (r.done || !r.t) ? 0 : Math.max(0, r.t-3);
+  var o = {videoId:id, startSeconds:at};
+  if(play) player.loadVideoById(o); else player.cueVideoById(o);
+  loadTitle(id);
+  render();
+  save();
+}
+function onState(e){
+  if(e.data !== 1){ last = null; save(); }
+  if(e.data === 0 && cur){
+    tick();
+    var a = ids(curTab), i = a.indexOf(cur);
+    if(i >= 0 && i < a.length-1){ setTimeout(function(){ select(a[i+1], true, curTab) }, 1200); }
+  }
+}
+function onError(){
+  var e = $('err');
+  e.innerHTML = 'This video cannot play inside the app. <a href="https://www.youtube.com/watch?v='+cur+'" target="_blank" rel="noopener">Open it on YouTube</a>';
+  e.style.display = 'block';
+}
+
+// ---- Titles (loaded a few at a time) ----
+var tq = [], tbusy = 0;
+function loadTitle(id){
+  if(S.titles[id] || tq.indexOf(id) >= 0) return;
+  tq.push(id); pump();
+}
+function pump(){
+  while(tbusy < 5 && tq.length){
+    (function(id){
+      tbusy++;
+      fetch('https://noembed.com/embed?url='+encodeURIComponent('https://www.youtube.com/watch?v='+id))
+        .then(function(r){return r.json()})
+        .then(function(j){ if(j.title){ S.titles[id]=j.title; paintRow(id); if(id===cur) paintNow(); } })
+        .catch(function(){})
+        .then(function(){ tbusy--; if(!tq.length) save(); pump(); });
+    })(tq.shift());
+  }
+}
+
+// ---- Tracking: only seconds actually played in order count ----
+setInterval(function(){
+  if(!player || !player.getPlayerState || player.getPlayerState() !== 1) return;
+  tick();
+}, 1000);
+function tick(){
+  if(!cur) return;
+  var r = rec(cur);
+  var t = player.getCurrentTime(), d = player.getDuration();
+  if(d > 0) r.d = Math.floor(d);
+  if(last !== null && t - last >= 0 && t - last <= 2.5){ setOf(cur)[Math.floor(t)] = 1; }
+  last = t; r.t = Math.floor(t);
+  r.w = Object.keys(setOf(cur)).map(Number);
+  if(!r.done && pct(cur) >= DONE_AT){ r.done = today(); renderTabs(); }
+  if(++ticks % 5 === 0) save();
+  paintNow(); paintRow(cur);
+}
+
+// ---- UI ----
+function paintNow(){
+  if(!cur) return;
+  var p = Math.round(pct(cur)*100), r = S.p[cur]||{};
+  $('now').textContent = title(cur);
+  $('nowbar').className = 'bar'+(r.done?' done':'');
+  $('nowbar').firstChild.style.width = (r.done?100:p)+'%';
+  $('nowpct').textContent = r.done ? 'Completed on '+r.done : p+'% watched';
+}
+function rowHTML(id, i){
+  var r = S.p[id]||{}, p = Math.round(pct(id)*100);
+  var sub = r.done ? 'Completed '+r.done : (p ? p+'% watched' : 'Not started');
+  return '<div class="n">'+(r.done?'✓':(i+1))+'</div><div class="t"><b>'+esc(title(id))+'</b><span>'+sub+'</span><div class="bar'+(r.done?' done':'')+'"><i style="width:'+(r.done?100:p)+'%"></i></div></div>';
+}
+function rowClass(id){ return 'lesson'+(S.p[id]&&S.p[id].done?' ok':'')+(id===cur?' on':''); }
+function render(){
+  var h = $('list'); h.innerHTML = '';
+  var a = ids(tab);
+  $('msg').textContent = a.length ? '' : 'Loading this list…';
+  a.forEach(function(id,i){
+    var d = document.createElement('div');
+    d.className = rowClass(id); d.id = 'r'+id; d.setAttribute('data-i', i); d.tabIndex = 0; d.innerHTML = rowHTML(id, i);
+    d.onclick = function(){ select(id, true, tab) };
+    d.onkeydown = function(e){ if(e.key==='Enter'){ select(id, true, tab) } };
+    h.appendChild(d);
+    loadTitle(id);
+  });
+  $('who').textContent = S.name ? 'Hello, '+S.name : '';
+  paintNow();
+}
+function paintRow(id){
+  var d = $('r'+id); if(!d) return;
+  d.className = rowClass(id); d.innerHTML = rowHTML(id, +d.getAttribute('data-i'));
+}
+function renderTabs(){
+  var h = $('tabs'); h.innerHTML = '';
+  LISTS.forEach(function(L){
+    var a = ids(L.k), n = 0;
+    a.forEach(function(id){ if(S.p[id] && S.p[id].done) n++; });
+    var b = document.createElement('button');
+    b.className = L.k === tab ? 'on' : '';
+    b.innerHTML = esc(L.n)+(a.length ? '<span>'+n+'/'+a.length+'</span>' : '');
+    b.onclick = function(){ tab = L.k; renderTabs(); render(); };
+    h.appendChild(b);
+  });
+}
+
+// ---- Name ----
+$('namesave').onclick = function(){
+  var v = $('nameinp').value.trim();
+  if(!v){ $('nameinp').focus(); return; }
+  S.name = v; save(); $('nameov').classList.remove('show'); render();
+  if($('teachov').classList.contains('show')) showTeacher();
+};
+$('nameinp').onkeydown = function(e){ if(e.key==='Enter') $('namesave').click() };
+
+// ---- Show teacher ----
+function showTeacher(){
+  if(player && player.getPlayerState && player.getPlayerState()===1) tick();
+  save();
+  var total = 0, sum = '', rows = '';
+  var all = Object.keys(S.p).filter(function(id){ return S.p[id].done || pct(id) > 0 });
+  all.sort(function(a,b){ return (S.p[b].done?1:0) - (S.p[a].done?1:0) });
+  all.forEach(function(id){
+    var r = S.p[id], p = Math.round(pct(id)*100);
+    if(r.done) total++;
+    rows += '<div class="row '+(r.done?'y':'p')+'"><span>'+esc(title(id))+'</span><span class="s">'+(r.done?'✅ '+r.done:'⏳ '+p+'%')+'</span></div>';
+  });
+  LISTS.forEach(function(L){
+    var a = ids(L.k); if(!a.length || L.k==='all') return;
+    var n = 0; a.forEach(function(id){ if(S.p[id] && S.p[id].done) n++; });
+    sum += '<div class="row"><span>'+esc(L.n)+'</span><span class="s">'+n+' / '+a.length+'</span></div>';
+  });
+  $('tname').textContent = S.name || 'No name yet';
+  $('tsum').textContent = total+' videos completed';
+  $('tnow').textContent = 'Shown on '+new Date().toLocaleString();
+  $('trows').innerHTML = '<h3>Playlists</h3>'+sum+'<h3>Videos watched</h3>'+(rows || '<div class="row"><span>Nothing watched yet</span></div>');
+  $('teachov').classList.add('show');
+}
+$('teach').onclick = showTeacher;
+$('tclose').onclick = function(){ $('teachov').classList.remove('show') };
+$('trename').onclick = function(){ $('nameinp').value = S.name; $('nameov').classList.add('show'); $('nameinp').focus(); };
+document.addEventListener('visibilitychange', function(){ if(document.hidden) save(); });
+window.addEventListener('pagehide', save);
+</script>
+</body>
+</html>
