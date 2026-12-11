@@ -56,6 +56,11 @@ main{max-width:640px;margin:0 auto;padding:14px}
 .row.p .s{color:#ffd37a}
 h3{margin:18px 0 4px;font-size:15px;color:#aebbd0;font-weight:600}
 @media (prefers-reduced-motion:reduce){.bar i{transition:none}}
+#upd{display:none;position:fixed;left:12px;right:12px;bottom:12px;z-index:20;background:var(--ink);color:#fff;border-radius:14px;padding:14px;box-shadow:0 6px 24px rgba(0,0,0,.35);max-width:616px;margin:0 auto}
+#upd b{display:block;font-size:16px}
+#upd span{display:block;font-size:14px;color:#cdd7e6;margin:4px 0 10px}
+#upd div{display:flex;gap:8px}
+#upd button+button{background:transparent;border:1px solid #4a6288}
 </style>
 </head>
 <body>
@@ -74,6 +79,7 @@ h3{margin:18px 0 4px;font-size:15px;color:#aebbd0;font-weight:600}
   <div id="msg"></div>
 </main>
 <div id="hold"></div>
+<div id="upd" role="alert"></div>
 
 <div class="ov" id="nameov"><div class="in">
   <div class="big">Welcome</div>
@@ -191,142 +197,4 @@ function onState(e){
   if(e.data === 0 && cur){
     tick();
     var a = ids(curTab), i = a.indexOf(cur);
-    if(i >= 0 && i < a.length-1){ setTimeout(function(){ select(a[i+1], true, curTab) }, 1200); }
-  }
-}
-function onError(){
-  var e = $('err');
-  e.innerHTML = 'This video cannot play inside the app. <a href="https://www.youtube.com/watch?v='+cur+'" target="_blank" rel="noopener">Open it on YouTube</a>';
-  e.style.display = 'block';
-}
-
-// ---- Titles (loaded a few at a time) ----
-var tq = [], tbusy = 0;
-function loadTitle(id){
-  if(S.titles[id] || tq.indexOf(id) >= 0) return;
-  tq.push(id); pump();
-}
-function pump(){
-  while(tbusy < 5 && tq.length){
-    (function(id){
-      tbusy++;
-      fetch('https://noembed.com/embed?url='+encodeURIComponent('https://www.youtube.com/watch?v='+id))
-        .then(function(r){return r.json()})
-        .then(function(j){ if(j.title){ S.titles[id]=j.title; paintRow(id); if(id===cur) paintNow(); } })
-        .catch(function(){})
-        .then(function(){ tbusy--; if(!tq.length) save(); pump(); });
-    })(tq.shift());
-  }
-}
-
-// ---- Tracking: only seconds actually played in order count ----
-setInterval(function(){
-  if(!player || !player.getPlayerState || player.getPlayerState() !== 1) return;
-  tick();
-}, 1000);
-function tick(){
-  if(!cur) return;
-  var r = rec(cur);
-  var t = player.getCurrentTime(), d = player.getDuration();
-  if(d > 0) r.d = Math.floor(d);
-  if(last !== null && t - last >= 0 && t - last <= 2.5){ setOf(cur)[Math.floor(t)] = 1; }
-  last = t; r.t = Math.floor(t);
-  r.w = Object.keys(setOf(cur)).map(Number);
-  if(!r.done && pct(cur) >= DONE_AT){ r.done = today(); renderTabs(); }
-  if(++ticks % 5 === 0) save();
-  paintNow(); paintRow(cur);
-}
-
-// ---- UI ----
-function paintNow(){
-  if(!cur) return;
-  var p = Math.round(pct(cur)*100), r = S.p[cur]||{};
-  $('now').textContent = title(cur);
-  $('nowbar').className = 'bar'+(r.done?' done':'');
-  $('nowbar').firstChild.style.width = (r.done?100:p)+'%';
-  $('nowpct').textContent = r.done ? 'Completed on '+r.done : p+'% watched';
-}
-function rowHTML(id, i){
-  var r = S.p[id]||{}, p = Math.round(pct(id)*100);
-  var sub = r.done ? 'Completed '+r.done : (p ? p+'% watched' : 'Not started');
-  return '<div class="n">'+(r.done?'✓':(i+1))+'</div><div class="t"><b>'+esc(title(id))+'</b><span>'+sub+'</span><div class="bar'+(r.done?' done':'')+'"><i style="width:'+(r.done?100:p)+'%"></i></div></div>';
-}
-function rowClass(id){ return 'lesson'+(S.p[id]&&S.p[id].done?' ok':'')+(id===cur?' on':''); }
-function render(){
-  var h = $('list'); h.innerHTML = '';
-  var a = ids(tab);
-  $('msg').textContent = a.length ? '' : 'Loading this list…';
-  a.forEach(function(id,i){
-    var d = document.createElement('div');
-    d.className = rowClass(id); d.id = 'r'+id; d.setAttribute('data-i', i); d.tabIndex = 0; d.innerHTML = rowHTML(id, i);
-    d.onclick = function(){ select(id, true, tab) };
-    d.onkeydown = function(e){ if(e.key==='Enter'){ select(id, true, tab) } };
-    h.appendChild(d);
-    loadTitle(id);
-  });
-  $('who').textContent = S.name ? 'Hello, '+S.name : '';
-  paintNow();
-}
-function paintRow(id){
-  var d = $('r'+id); if(!d) return;
-  d.className = rowClass(id); d.innerHTML = rowHTML(id, +d.getAttribute('data-i'));
-}
-function renderTabs(){
-  var h = $('tabs'); h.innerHTML = '';
-  LISTS.forEach(function(L){
-    var a = ids(L.k), n = 0;
-    a.forEach(function(id){ if(S.p[id] && S.p[id].done) n++; });
-    var b = document.createElement('button');
-    b.className = L.k === tab ? 'on' : '';
-    b.innerHTML = esc(L.n)+(a.length ? '<span>'+n+'/'+a.length+'</span>' : '');
-    b.onclick = function(){ tab = L.k; renderTabs(); render(); };
-    h.appendChild(b);
-  });
-}
-
-// ---- Name ----
-$('namesave').onclick = function(){
-  var v = $('nameinp').value.trim();
-  if(!v){ $('nameinp').focus(); return; }
-  S.name = v; save(); $('nameov').classList.remove('show'); render();
-  if($('teachov').classList.contains('show')) showTeacher();
-};
-$('nameinp').onkeydown = function(e){ if(e.key==='Enter') $('namesave').click() };
-
-// ---- Show teacher ----
-function showTeacher(){
-  if(player && player.getPlayerState && player.getPlayerState()===1) tick();
-  save();
-  var total = 0, sum = '', rows = '';
-  var all = Object.keys(S.p).filter(function(id){ return S.p[id].done || pct(id) > 0 });
-  all.sort(function(a,b){ return (S.p[b].done?1:0) - (S.p[a].done?1:0) });
-  all.forEach(function(id){
-    var r = S.p[id], p = Math.round(pct(id)*100);
-    if(r.done) total++;
-    rows += '<div class="row '+(r.done?'y':'p')+'"><span>'+esc(title(id))+'</span><span class="s">'+(r.done?'✅ '+r.done:'⏳ '+p+'%')+'</span></div>';
-  });
-  LISTS.forEach(function(L){
-    var a = ids(L.k); if(!a.length || L.k==='all') return;
-    var n = 0; a.forEach(function(id){ if(S.p[id] && S.p[id].done) n++; });
-    sum += '<div class="row"><span>'+esc(L.n)+'</span><span class="s">'+n+' / '+a.length+'</span></div>';
-  });
-  $('tname').textContent = S.name || 'No name yet';
-  $('tsum').textContent = total+' videos completed';
-  $('tnow').textContent = 'Shown on '+new Date().toLocaleString();
-  $('trows').innerHTML = '<h3>Playlists</h3>'+sum+'<h3>Videos watched</h3>'+(rows || '<div class="row"><span>Nothing watched yet</span></div>');
-  $('teachov').classList.add('show');
-}
-$('teach').onclick = showTeacher;
-$('tclose').onclick = function(){ $('teachov').classList.remove('show') };
-$('trename').onclick = function(){ $('nameinp').value = S.name; $('nameov').classList.add('show'); $('nameinp').focus(); };
-// ---- Install as app ----
-var dip = null;
-window.addEventListener('beforeinstallprompt', function(e){ e.preventDefault(); dip = e; $('install').style.display = 'inline-block'; });
-$('install').onclick = function(){ if(dip){ dip.prompt(); dip = null; $('install').style.display = 'none'; } };
-window.addEventListener('appinstalled', function(){ $('install').style.display = 'none'; });
-if('serviceWorker' in navigator){ window.addEventListener('load', function(){ navigator.serviceWorker.register('sw.js').catch(function(){}); }); }
-document.addEventListener('visibilitychange', function(){ if(document.hidden) save(); });
-window.addEventListener('pagehide', save);
-</script>
-</body>
-</html>
+    if(i >= 0 && i
