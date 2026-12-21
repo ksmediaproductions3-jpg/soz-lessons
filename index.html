@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#16283f">
+<meta name="theme-color" content="#ffffff">
 <title>Sounds of Zion</title>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
@@ -13,50 +13,65 @@
 <style>
 :root{--ink:#16283f;--bg:#eef1f4;--card:#fff;--gold:#c8901a;--ok:#1d8a52;--mute:#5d6b7c;--line:#d9dfe6}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;padding-bottom:40px}
-header{background:#fff;color:var(--ink)}
-h1{margin:0;line-height:0}
-.logos{display:flex;justify-content:space-between;align-items:center;padding:10px 16px}
-.l1{height:64px;width:auto}.l2{height:44px;width:auto}
-.bar2{background:var(--ink);color:#fff;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 16px;min-height:52px}
-.bar2 small{color:#cdd7e6;font-size:14px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;padding-bottom:150px}
 button{font:inherit;border:0;border-radius:10px;padding:10px 14px;background:var(--gold);color:#fff;font-weight:600;cursor:pointer}
-button:focus-visible,input:focus-visible,.lesson:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
-main{max-width:640px;margin:0 auto;padding:14px}
-.player{position:relative;padding-top:56.25%;background:#000;border-radius:12px;overflow:hidden}
-.player iframe,.player>div{position:absolute;inset:0;width:100%;height:100%}
-#now{margin:12px 2px 4px;font-weight:700}
-.bar{height:8px;background:var(--line);border-radius:8px;overflow:hidden}
-.bar i{display:block;height:100%;background:var(--gold);width:0;transition:width .4s}
+button:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+header{background:#fff;display:flex;justify-content:space-between;align-items:center;padding:8px 16px;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+header img{display:block}.l1{height:44px}.l2{height:30px}
+main{max-width:680px;margin:0 auto;padding:14px}
+h2{font:700 20px Georgia,serif;margin:20px 0 8px}
+.hi{font:700 26px/1.2 Georgia,serif;margin:4px 0 12px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.stat{background:var(--ink);color:#fff;border-radius:12px;padding:12px 6px;text-align:center}
+.stat b{display:block;font-size:22px}.stat span{font-size:12px;color:#cdd7e6}
+.hero,.vc{display:flex;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px;margin-bottom:8px;cursor:pointer}
+.vc.on{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold) inset}
+.hero img,.vc img{width:120px;flex:none;border-radius:8px;aspect-ratio:16/9;object-fit:cover;background:#ccd}
+.t{flex:1;min-width:0}
+.t b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-weight:600;font-size:15px;line-height:1.3}
+.t span{font-size:12px;color:var(--mute)}
+.bar{height:6px;background:var(--line);border-radius:6px;overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;background:var(--gold);width:0}
 .bar.done i{background:var(--ok)}
-#nowpct{font-size:13px;color:var(--mute);margin:4px 2px 10px}
-#err{display:none;background:#fff4e0;border:1px solid var(--gold);border-radius:10px;padding:10px;margin-bottom:10px;font-size:14px}
-#tabs{display:flex;gap:8px;overflow-x:auto;padding:4px 0 12px;scrollbar-width:thin}
-#tabs button{flex:none;background:var(--card);color:var(--ink);border:1px solid var(--line);font-weight:600;font-size:14px;padding:8px 12px}
-#tabs button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
-#tabs span{opacity:.65;font-weight:400;margin-left:4px}
-.lesson{display:flex;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:8px;cursor:pointer}
-.lesson.on{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold) inset}
-.lesson .n{flex:none;width:34px;height:34px;border-radius:50%;background:var(--bg);display:grid;place-items:center;font-weight:700;font-size:14px}
-.lesson.ok .n{background:var(--ok);color:#fff}
-.lesson .t{flex:1;min-width:0}
-.lesson .t b{display:block;font-weight:600}
-.lesson .t span{font-size:13px;color:var(--mute)}
-.lesson .bar{margin-top:6px;height:5px}
-#msg{color:var(--mute);text-align:center;padding:20px}
+.pls{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pc{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;cursor:pointer}
+.pc img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block;background:#ccd}
+.pc div{padding:8px 10px}.pc b{font-size:14px;line-height:1.25;display:block}.pc span{font-size:12px;color:var(--mute)}
+.pr{display:flex;justify-content:space-between;font-size:14px;margin-top:10px}
+input.s{width:100%;font:inherit;padding:12px;border-radius:10px;border:1px solid var(--line);margin-bottom:10px}
+.back{background:none;color:var(--ink);padding:6px 0}
+nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);display:flex;z-index:20;padding-bottom:env(safe-area-inset-bottom,0)}
+nav button{flex:1;background:none;color:var(--mute);border-radius:0;padding:8px 0 6px;font-size:11px}
+nav button i{display:block;font-style:normal;font-size:20px}
+nav button.on{color:var(--gold)}
+.view{display:none}.view.on{display:block}
+#sheet{position:fixed;inset:0;background:var(--bg);z-index:30;transform:translateY(100%);transition:transform .25s;visibility:hidden}
+#sheet.open{transform:none;visibility:visible}
+#sbar{height:48px;display:flex;align-items:center;padding:0 10px;background:#fff;border-bottom:1px solid var(--line)}
+#sbar button{background:none;color:var(--ink)}
+#sbody{position:absolute;left:0;right:0;bottom:0;top:calc(48px + min(100vw,720px)*.5625);overflow:auto}
+.sp{max-width:720px;margin:0 auto;padding:12px 14px 40px}
+#now{font-weight:700}
+#nowpct{font-size:13px;color:var(--mute);margin-top:4px}
+#err{display:none;background:#fff4e0;border:1px solid var(--gold);border-radius:10px;padding:10px;margin-top:10px;font-size:14px}
+#pw{position:fixed;left:-300px;bottom:0;width:168px;height:95px;background:#000;overflow:hidden;z-index:35}
+#pw.big{left:50%;top:48px;bottom:auto;transform:translateX(-50%);width:min(100vw,720px);height:calc(min(100vw,720px)*.5625)}
+#pw.mini{left:auto;right:10px;bottom:72px;border-radius:10px;box-shadow:0 4px 16px rgba(0,0,0,.4);z-index:25}
+#yt{position:absolute;inset:0}#pw iframe{width:100%;height:100%}
+#pcov,#pstop{display:none;position:absolute;z-index:2}
+#pcov{inset:0;cursor:pointer}
+#pstop{top:2px;right:2px;padding:2px 8px;background:rgba(0,0,0,.65)}
+#pw.mini #pcov,#pw.mini #pstop{display:block}
 #hold{position:fixed;left:-9999px;top:0;width:200px;height:200px}
-.ov{position:fixed;inset:0;background:rgba(22,40,63,.97);color:#fff;display:none;overflow:auto;padding:24px 18px;z-index:9}
+.ov{position:fixed;inset:0;background:rgba(22,40,63,.97);color:#fff;display:none;overflow:auto;padding:24px 18px;z-index:50}
 .ov.show{display:block}
 .ov .in{max-width:520px;margin:0 auto}
 .ov input{width:100%;font:inherit;padding:14px;border-radius:10px;border:0;margin:14px 0}
 .big{font:700 34px/1.15 Georgia,serif;margin:6px 0}
 .row{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid #31496a}
-.row .s{white-space:nowrap}
-.row.y .s{color:#6fe0a2}
-.row.p .s{color:#ffd37a}
+.row .s{white-space:nowrap}.row.y .s{color:#6fe0a2}.row.p .s{color:#ffd37a}
 h3{margin:18px 0 4px;font-size:15px;color:#aebbd0;font-weight:600}
-@media (prefers-reduced-motion:reduce){.bar i{transition:none}}
-#upd{display:none;position:fixed;left:12px;right:12px;bottom:12px;z-index:20;background:var(--ink);color:#fff;border-radius:14px;padding:14px;box-shadow:0 6px 24px rgba(0,0,0,.35);max-width:616px;margin:0 auto}
+#upd{display:none;position:fixed;left:12px;right:12px;bottom:76px;z-index:60;background:var(--ink);color:#fff;border-radius:14px;padding:14px;box-shadow:0 6px 24px rgba(0,0,0,.35);max-width:616px;margin:0 auto}
 #upd b{display:block;font-size:16px}
 #upd span{display:block;font-size:14px;color:#cdd7e6;margin:4px 0 10px}
 #upd div{display:flex;gap:8px}
@@ -65,19 +80,29 @@ h3{margin:18px 0 4px;font-size:15px;color:#aebbd0;font-weight:600}
 </head>
 <body>
 <header>
-  <div class="logos"><h1><img class="l1" src="logo-soz.png" alt="Sounds of Zion"></h1><img class="l2" src="logo-ekklesia.png" alt="Ekklesia"></div>
-  <div class="bar2"><small id="who"></small><div style="display:flex;gap:8px"><button id="install" style="display:none;background:transparent;border:1px solid #4a6288">Install app</button><button id="teach">Show teacher</button></div></div>
+  <img class="l1" src="logo-soz.png" alt="Sounds of Zion">
+  <div style="display:flex;gap:10px;align-items:center"><button id="install" style="display:none;padding:6px 10px;font-size:13px">Install</button><img class="l2" src="logo-ekklesia.png" alt="Ekklesia"></div>
 </header>
 <main>
-  <div class="player"><div id="yt"></div></div>
-  <div id="now">Loading videos…</div>
-  <div class="bar" id="nowbar"><i></i></div>
-  <div id="nowpct"></div>
-  <div id="err"></div>
-  <div id="tabs"></div>
-  <div id="list"></div>
-  <div id="msg"></div>
+  <section class="view on" id="v-home"></section>
+  <section class="view" id="v-lists"></section>
+  <section class="view" id="v-vids"></section>
+  <section class="view" id="v-prog"></section>
 </main>
+<nav>
+  <button data-v="home" class="on"><i>🏠</i>Home</button>
+  <button data-v="lists"><i>📚</i>Playlists</button>
+  <button data-v="vids"><i>▶️</i>Videos</button>
+  <button data-v="prog"><i>✅</i>Progress</button>
+</nav>
+<div id="sheet">
+  <div id="sbar"><button id="smin">⌄ Minimize</button></div>
+  <div id="sbody"><div class="sp">
+    <div id="now"></div><div class="bar" id="nowbar"><i></i></div><div id="nowpct"></div><div id="err"></div>
+    <h2>Up next</h2><div id="upnext"></div>
+  </div></div>
+</div>
+<div id="pw"><div id="yt"></div><div id="pcov"></div><button id="pstop" aria-label="Close player">✕</button></div>
 <div id="hold"></div>
 <div id="upd" role="alert"></div>
 
@@ -87,7 +112,6 @@ h3{margin:18px 0 4px;font-size:15px;color:#aebbd0;font-weight:600}
   <input id="nameinp" placeholder="Your name" autocomplete="name" maxlength="40">
   <button id="namesave">Save and start</button>
 </div></div>
-
 <div class="ov" id="teachov"><div class="in">
   <div id="tname" class="big"></div>
   <div id="tsum" style="font-size:18px"></div>
@@ -110,54 +134,44 @@ var LISTS = [
   {k:'kin', n:'Kingdom Mindset', id:'PLuxrK5dIgusN7WjSe_crHQtkwCDLrVikC'}
 ];
 var DONE_AT = 0.9; // completed at 90% watched
+var WEB_VERSION = '1.1'; // change together with "web" in version.json when you publish a new index.html
 
 var $ = function(id){return document.getElementById(id)};
-var KEY = 'soz-v1';
-var S;
+var KEY = 'soz-v1', S;
 try { S = JSON.parse(localStorage.getItem(KEY)) } catch(e){}
 S = S || {};
 S.name = S.name || ''; S.p = S.p || {}; S.titles = S.titles || {}; S.lists = S.lists || {}; S.last = S.last || '';
 function save(){ try{localStorage.setItem(KEY, JSON.stringify(S))}catch(e){} }
 
-var player, cur = '', curTab = 'all', tab = 'all', watched = {}, last = null, ticks = 0, started = false;
+var player, cur = '', curTab = 'all', view = 'home', openList = null, q = '', watched = {}, last = null, ticks = 0;
 
 function rec(id){ if(!S.p[id]) S.p[id] = {w:[], t:0, d:0, done:''}; return S.p[id]; }
-function setOf(id){
-  if(!watched[id]){ var o={}; rec(id).w.forEach(function(s){o[s]=1}); watched[id]=o; }
-  return watched[id];
-}
-function pct(id){
-  var r = S.p[id]; if(!r || !r.d) return 0;
-  return Math.min(1, Object.keys(setOf(id)).length / r.d);
-}
+function setOf(id){ if(!watched[id]){ var o={}; rec(id).w.forEach(function(s){o[s]=1}); watched[id]=o; } return watched[id]; }
+function pct(id){ var r = S.p[id]; if(!r || !r.d) return 0; return Math.min(1, Object.keys(setOf(id)).length / r.d); }
 function today(){ return new Date().toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'}) }
 function esc(s){ return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]}) }
 function title(id){ return S.titles[id] || 'Video'; }
 function ids(k){ return S.lists[k] || []; }
+function thumb(id){ return 'https://i.ytimg.com/vi/'+id+'/mqdefault.jpg'; }
+function status(id){ var r = S.p[id]||{}, p = Math.round(pct(id)*100); return r.done ? '✓ Completed '+r.done : (p ? p+'% watched' : 'Not started'); }
 
 // ---- Player ----
 window.onYouTubeIframeAPIReady = function(){
-  player = new YT.Player('yt', {
-    width:'100%', height:'100%',
-    playerVars:{playsinline:1, rel:0, modestbranding:1},
-    events:{onReady:onReady, onStateChange:onState, onError:onError}
-  });
+  player = new YT.Player('yt', {width:'100%', height:'100%', playerVars:{playsinline:1, rel:0, modestbranding:1},
+    events:{onReady:onReady, onStateChange:onState, onError:onError}});
 };
 function onReady(){
-  renderTabs(); render();
+  renderCur();
   if(!S.name) $('nameov').classList.add('show');
   var i = 0;
   (function next(){
-    if(i >= LISTS.length){ return; }
+    if(i >= LISTS.length) return;
     var L = LISTS[i++];
     fetchList(L, function(arr){
       if(arr && arr.length){ S.lists[L.k] = arr; save(); }
-      if(L.k === 'all' && !started){ begin(); }
-      renderTabs(); if(L.k === tab) render();
-      next();
+      renderCur(); next();
     });
   })();
-  setTimeout(function(){ if(!started){ begin(); } }, 15000);
 }
 function fetchList(L, done){
   var div = document.createElement('div'); $('hold').appendChild(div);
@@ -175,29 +189,26 @@ function fetchList(L, done){
     onError:function(){ end(null); }
   }});
 }
-function begin(){
-  started = true;
-  var id = S.last && S.last.length ? S.last : (ids('all')[0] || ids(tab)[0]);
-  if(id){ select(id, false, 'all'); }
-  else { $('now').textContent = 'Videos could not load'; $('msg').textContent = 'Check your internet connection, then reopen the app.'; }
-}
-function select(id, play, fromTab){
+function play(id, k){
+  if(!player || !player.loadVideoById) return;
   if(cur) save();
-  cur = id; curTab = fromTab || tab; last = null; S.last = id;
+  cur = id; curTab = k || 'all'; last = null; S.last = id;
   $('err').style.display = 'none';
   var r = rec(id), at = (r.done || !r.t) ? 0 : Math.max(0, r.t-3);
-  var o = {videoId:id, startSeconds:at};
-  if(play) player.loadVideoById(o); else player.cueVideoById(o);
-  loadTitle(id);
-  render();
-  save();
+  player.loadVideoById({videoId:id, startSeconds:at});
+  loadTitle(id); openSheet(); paintNow(); rUp(); save(); renderCur();
 }
+function openSheet(){ $('sheet').classList.add('open'); $('pw').className = 'big'; }
+function closeSheet(){ $('sheet').classList.remove('open'); $('pw').className = cur ? 'mini' : ''; }
+$('smin').onclick = closeSheet;
+$('pcov').onclick = openSheet;
+$('pstop').onclick = function(){ try{player.stopVideo()}catch(e){} $('pw').className = ''; };
 function onState(e){
   if(e.data !== 1){ last = null; save(); }
   if(e.data === 0 && cur){
     tick();
     var a = ids(curTab), i = a.indexOf(cur);
-    if(i >= 0 && i < a.length-1){ setTimeout(function(){ select(a[i+1], true, curTab) }, 1200); }
+    if(i >= 0 && i < a.length-1){ setTimeout(function(){ play(a[i+1], curTab) }, 1200); }
   }
 }
 function onError(){
@@ -207,18 +218,15 @@ function onError(){
 }
 
 // ---- Titles (loaded a few at a time) ----
-var tq = [], tbusy = 0;
-function loadTitle(id){
-  if(S.titles[id] || tq.indexOf(id) >= 0) return;
-  tq.push(id); pump();
-}
+var tq = [], tbusy = 0, rt = 0;
+function loadTitle(id){ if(S.titles[id] || tq.indexOf(id) >= 0) return; tq.push(id); pump(); }
 function pump(){
   while(tbusy < 5 && tq.length){
     (function(id){
       tbusy++;
       fetch('https://noembed.com/embed?url='+encodeURIComponent('https://www.youtube.com/watch?v='+id))
         .then(function(r){return r.json()})
-        .then(function(j){ if(j.title){ S.titles[id]=j.title; paintRow(id); if(id===cur) paintNow(); } })
+        .then(function(j){ if(j.title){ S.titles[id] = j.title; clearTimeout(rt); rt = setTimeout(function(){ renderCur(); paintNow(); rUp(); }, 400); } })
         .catch(function(){})
         .then(function(){ tbusy--; if(!tq.length) save(); pump(); });
     })(tq.shift());
@@ -226,24 +234,83 @@ function pump(){
 }
 
 // ---- Tracking: only seconds actually played in order count ----
-setInterval(function(){
-  if(!player || !player.getPlayerState || player.getPlayerState() !== 1) return;
-  tick();
-}, 1000);
+setInterval(function(){ if(player && player.getPlayerState && player.getPlayerState() === 1) tick(); }, 1000);
 function tick(){
   if(!cur) return;
-  var r = rec(cur);
-  var t = player.getCurrentTime(), d = player.getDuration();
+  var r = rec(cur), t = player.getCurrentTime(), d = player.getDuration();
   if(d > 0) r.d = Math.floor(d);
   if(last !== null && t - last >= 0 && t - last <= 2.5){ setOf(cur)[Math.floor(t)] = 1; }
   last = t; r.t = Math.floor(t);
   r.w = Object.keys(setOf(cur)).map(Number);
-  if(!r.done && pct(cur) >= DONE_AT){ r.done = today(); renderTabs(); }
+  if(!r.done && pct(cur) >= DONE_AT){ r.done = today(); renderCur(); rUp(); }
   if(++ticks % 5 === 0) save();
-  paintNow(); paintRow(cur);
+  paintNow();
 }
 
-// ---- UI ----
+// ---- Screens ----
+function vc(id, k){
+  var r = S.p[id]||{}, p = Math.round(pct(id)*100); loadTitle(id);
+  return '<div class="vc'+(id===cur?' on':'')+'" data-id="'+id+'" data-k="'+k+'" tabindex="0" role="button"><img loading="lazy" alt="" src="'+thumb(id)+'"><div class="t"><b>'+esc(title(id))+'</b><span>'+status(id)+'</span><div class="bar'+(r.done?' done':'')+'"><i style="width:'+(r.done?100:p)+'%"></i></div></div></div>';
+}
+function stats(){
+  var done = 0, sec = 0, st = 0;
+  for(var k in S.p){ var r = S.p[k]; if(r.done) done++; if(r.w && r.w.length){ sec += r.w.length; st++; } }
+  return {done:done, h:(sec/3600).toFixed(1), st:st};
+}
+function statsHTML(){
+  var s = stats();
+  return '<div class="stats"><div class="stat"><b>'+s.done+'</b><span>Completed</span></div><div class="stat"><b>'+s.h+'</b><span>Hours watched</span></div><div class="stat"><b>'+s.st+'</b><span>Videos started</span></div></div>';
+}
+function plProgress(){
+  return LISTS.filter(function(L){ return L.k !== 'all' && ids(L.k).length; }).map(function(L){
+    var a = ids(L.k), n = 0; a.forEach(function(id){ if(S.p[id] && S.p[id].done) n++; });
+    return '<div class="pr"><span>'+esc(L.n)+'</span><span>'+n+' / '+a.length+'</span></div><div class="bar"><i style="width:'+Math.round(n/a.length*100)+'%"></i></div>';
+  }).join('');
+}
+function rHome(){
+  var h = '<div class="hi">'+(S.name ? 'Hello, '+esc(S.name) : 'Welcome')+'</div>'+statsHTML();
+  if(S.last){
+    var id = S.last, p = Math.round(pct(id)*100); loadTitle(id);
+    h += '<h2>Continue watching</h2><div class="hero" data-id="'+id+'" data-k="all" tabindex="0" role="button"><img alt="" src="'+thumb(id)+'"><div class="t"><b>'+esc(title(id))+'</b><div class="bar"><i style="width:'+p+'%"></i></div><span>'+p+'% watched · tap to resume</span></div></div>';
+  }
+  var a = ids('all').slice(0,5);
+  if(a.length) h += '<h2>Latest videos</h2>'+a.map(function(i){ return vc(i,'all') }).join('');
+  h += '<h2>Your playlists</h2>'+(plProgress() || '<span style="color:var(--mute)">Loading playlists…</span>');
+  $('v-home').innerHTML = h;
+}
+function rLists(){
+  var h = '';
+  if(openList){
+    var L = LISTS.filter(function(x){return x.k===openList})[0];
+    h = '<button class="back" id="back">← All playlists</button><h2 style="margin-top:4px">'+esc(L.n)+'</h2>'+ids(openList).map(function(i){ return vc(i, openList) }).join('');
+  } else {
+    h = '<div class="hi">Playlists</div><div class="pls">'+LISTS.filter(function(x){return x.k!=='all' && ids(x.k).length}).map(function(L){
+      var a = ids(L.k), n = 0; a.forEach(function(id){ if(S.p[id] && S.p[id].done) n++; });
+      return '<div class="pc" data-pl="'+L.k+'" tabindex="0" role="button"><img loading="lazy" alt="" src="'+thumb(a[0])+'"><div><b>'+esc(L.n)+'</b><span>'+n+' of '+a.length+' done</span><div class="bar"><i style="width:'+Math.round(n/a.length*100)+'%"></i></div></div></div>';
+    }).join('')+'</div>';
+    if(h.indexOf('class="pc"') < 0) h += '<p style="color:var(--mute)">Loading playlists…</p>';
+  }
+  $('v-lists').innerHTML = h;
+}
+function rVids(){
+  $('v-vids').innerHTML = '<div class="hi">All videos</div><input class="s" id="q" placeholder="Search videos" value="'+esc(q)+'"><div id="vl"></div>';
+  $('q').oninput = function(){ q = this.value; fillVids(); };
+  fillVids();
+}
+function fillVids(){
+  var a = ids('all').filter(function(id){ return !q || title(id).toLowerCase().indexOf(q.toLowerCase()) >= 0; });
+  $('vl').innerHTML = a.length ? a.map(function(i){ return vc(i,'all') }).join('') : '<p style="color:var(--mute)">No videos found.</p>';
+}
+function rProg(){
+  var all = Object.keys(S.p).filter(function(id){ return S.p[id].done || pct(id) > 0 });
+  all.sort(function(a,b){ return (S.p[b].done?1:0) - (S.p[a].done?1:0) });
+  $('v-prog').innerHTML = '<div class="hi">My progress</div>'+statsHTML()+
+    '<button id="tbtn" style="width:100%;font-size:18px;padding:16px;margin-top:12px">Show teacher</button><h2>Playlists</h2>'+plProgress()+
+    '<h2>Videos watched</h2>'+(all.map(function(i){ return vc(i,'all') }).join('') || '<p style="color:var(--mute)">Nothing watched yet.</p>');
+}
+function renderCur(){
+  if(view === 'home') rHome(); else if(view === 'lists') rLists(); else if(view === 'vids'){ if(document.activeElement && document.activeElement.id === 'q') fillVids(); else rVids(); } else rProg();
+}
 function paintNow(){
   if(!cur) return;
   var p = Math.round(pct(cur)*100), r = S.p[cur]||{};
@@ -252,49 +319,35 @@ function paintNow(){
   $('nowbar').firstChild.style.width = (r.done?100:p)+'%';
   $('nowpct').textContent = r.done ? 'Completed on '+r.done : p+'% watched';
 }
-function rowHTML(id, i){
-  var r = S.p[id]||{}, p = Math.round(pct(id)*100);
-  var sub = r.done ? 'Completed '+r.done : (p ? p+'% watched' : 'Not started');
-  return '<div class="n">'+(r.done?'✓':(i+1))+'</div><div class="t"><b>'+esc(title(id))+'</b><span>'+sub+'</span><div class="bar'+(r.done?' done':'')+'"><i style="width:'+(r.done?100:p)+'%"></i></div></div>';
+function rUp(){
+  var a = ids(curTab), i = a.indexOf(cur);
+  $('upnext').innerHTML = a.slice(i+1, i+21).map(function(x){ return vc(x, curTab) }).join('') || '<p style="color:var(--mute)">That was the last one.</p>';
 }
-function rowClass(id){ return 'lesson'+(S.p[id]&&S.p[id].done?' ok':'')+(id===cur?' on':''); }
-function render(){
-  var h = $('list'); h.innerHTML = '';
-  var a = ids(tab);
-  $('msg').textContent = a.length ? '' : 'Loading this list…';
-  a.forEach(function(id,i){
-    var d = document.createElement('div');
-    d.className = rowClass(id); d.id = 'r'+id; d.setAttribute('data-i', i); d.tabIndex = 0; d.innerHTML = rowHTML(id, i);
-    d.onclick = function(){ select(id, true, tab) };
-    d.onkeydown = function(e){ if(e.key==='Enter'){ select(id, true, tab) } };
-    h.appendChild(d);
-    loadTitle(id);
-  });
-  $('who').textContent = S.name ? 'Hello, '+S.name : '';
-  paintNow();
+function setView(v){
+  view = v;
+  document.querySelectorAll('.view').forEach(function(s){ s.classList.toggle('on', s.id === 'v-'+v) });
+  document.querySelectorAll('nav button').forEach(function(b){ b.classList.toggle('on', b.getAttribute('data-v') === v) });
+  if(v === 'lists') openList = null;
+  renderCur(); window.scrollTo(0,0);
 }
-function paintRow(id){
-  var d = $('r'+id); if(!d) return;
-  d.className = rowClass(id); d.innerHTML = rowHTML(id, +d.getAttribute('data-i'));
+document.querySelector('nav').onclick = function(e){ var b = e.target.closest('button'); if(b) setView(b.getAttribute('data-v')); };
+function clicks(e){
+  var t = e.target.closest('[data-id]');
+  if(t){ play(t.getAttribute('data-id'), t.getAttribute('data-k')); return; }
+  var c = e.target.closest('[data-pl]');
+  if(c){ openList = c.getAttribute('data-pl'); rLists(); window.scrollTo(0,0); return; }
+  if(e.target.id === 'back'){ openList = null; rLists(); }
+  if(e.target.id === 'tbtn') showTeacher();
 }
-function renderTabs(){
-  var h = $('tabs'); h.innerHTML = '';
-  LISTS.forEach(function(L){
-    var a = ids(L.k), n = 0;
-    a.forEach(function(id){ if(S.p[id] && S.p[id].done) n++; });
-    var b = document.createElement('button');
-    b.className = L.k === tab ? 'on' : '';
-    b.innerHTML = esc(L.n)+(a.length ? '<span>'+n+'/'+a.length+'</span>' : '');
-    b.onclick = function(){ tab = L.k; renderTabs(); render(); };
-    h.appendChild(b);
-  });
-}
+document.querySelector('main').onclick = clicks;
+$('upnext').onclick = clicks;
+document.addEventListener('keydown', function(e){ if(e.key === 'Enter' && e.target.getAttribute && e.target.getAttribute('tabindex') !== null) e.target.click(); });
 
 // ---- Name ----
 $('namesave').onclick = function(){
   var v = $('nameinp').value.trim();
   if(!v){ $('nameinp').focus(); return; }
-  S.name = v; save(); $('nameov').classList.remove('show'); render();
+  S.name = v; save(); $('nameov').classList.remove('show'); renderCur();
   if($('teachov').classList.contains('show')) showTeacher();
 };
 $('nameinp').onkeydown = function(e){ if(e.key==='Enter') $('namesave').click() };
@@ -303,7 +356,7 @@ $('nameinp').onkeydown = function(e){ if(e.key==='Enter') $('namesave').click() 
 function showTeacher(){
   if(player && player.getPlayerState && player.getPlayerState()===1) tick();
   save();
-  var total = 0, sum = '', rows = '';
+  var total = 0, rows = '';
   var all = Object.keys(S.p).filter(function(id){ return S.p[id].done || pct(id) > 0 });
   all.sort(function(a,b){ return (S.p[b].done?1:0) - (S.p[a].done?1:0) });
   all.forEach(function(id){
@@ -311,56 +364,11 @@ function showTeacher(){
     if(r.done) total++;
     rows += '<div class="row '+(r.done?'y':'p')+'"><span>'+esc(title(id))+'</span><span class="s">'+(r.done?'✅ '+r.done:'⏳ '+p+'%')+'</span></div>';
   });
+  var sum = '';
   LISTS.forEach(function(L){
     var a = ids(L.k); if(!a.length || L.k==='all') return;
     var n = 0; a.forEach(function(id){ if(S.p[id] && S.p[id].done) n++; });
     sum += '<div class="row"><span>'+esc(L.n)+'</span><span class="s">'+n+' / '+a.length+'</span></div>';
   });
   $('tname').textContent = S.name || 'No name yet';
-  $('tsum').textContent = total+' videos completed';
-  $('tnow').textContent = 'Shown on '+new Date().toLocaleString();
-  $('trows').innerHTML = '<h3>Playlists</h3>'+sum+'<h3>Videos watched</h3>'+(rows || '<div class="row"><span>Nothing watched yet</span></div>');
-  $('teachov').classList.add('show');
-}
-$('teach').onclick = showTeacher;
-$('tclose').onclick = function(){ $('teachov').classList.remove('show') };
-$('trename').onclick = function(){ $('nameinp').value = S.name; $('nameov').classList.add('show'); $('nameinp').focus(); };
-// ---- Update notices ----
-var WEB_VERSION = '1.0'; // change this together with "web" in version.json when you publish a new index.html
-var NATIVE = !!(window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform());
-function newer(a,b){ var x=String(a).split('.').map(Number), y=String(b).split('.').map(Number); for(var i=0;i<3;i++){ var p=x[i]||0,q=y[i]||0; if(p>q) return true; if(p<q) return false; } return false; }
-function showUpdate(head, text, btn, href, key){
-  var b = $('upd');
-  b.innerHTML = '<b>'+esc(head)+'</b><span>'+esc(text)+'</span><div><button id="updgo">'+esc(btn)+'</button><button id="updno">Later</button></div>';
-  b.style.display = 'block';
-  $('updgo').onclick = function(){ b.style.display='none'; if(href){ location.href = href; } else { location.reload(); } };
-  $('updno').onclick = function(){ b.style.display='none'; if(key){ S.skip = key; save(); } };
-}
-function checkUpdates(){
-  fetch('version.json?t='+Date.now(), {cache:'no-store'}).then(function(r){return r.json()}).then(function(j){
-    if(NATIVE){
-      var m = /SoundsOfZionApp\/([\d.]+)/.exec(navigator.userAgent), have = m ? m[1] : '1.0';
-      if(j.apk && newer(j.apk, have) && S.skip !== 'apk'+j.apk){
-        showUpdate('Update available', 'Version '+j.apk+' of Sounds of Zion is ready. '+(j.notes||''), 'Download update', j.apkUrl, 'apk'+j.apk);
-        return;
-      }
-    }
-    if(j.web && j.web !== WEB_VERSION && S.skip !== 'web'+j.web){
-      showUpdate('New version ready', 'Sounds of Zion has been improved. Refresh to get the latest version.', 'Refresh', '', 'web'+j.web);
-    }
-  }).catch(function(){});
-}
-setTimeout(checkUpdates, 3000);
-document.addEventListener('visibilitychange', function(){ if(!document.hidden) checkUpdates(); });
-
-// ---- Install as app ----
-var dip = null;
-window.addEventListener('beforeinstallprompt', function(e){ e.preventDefault(); dip = e; $('install').style.display = 'inline-block'; });
-$('install').onclick = function(){ if(dip){ dip.prompt(); dip = null; $('install').style.display = 'none'; } };
-window.addEventListener('appinstalled', function(){ $('install').style.display = 'none'; });
-if('serviceWorker' in navigator){ window.addEventListener('load', function(){ navigator.serviceWorker.register('sw.js').catch(function(){}); }); }
-document.addEventListener('visibilitychange', function(){ if(document.hidden) save(); });
-window.addEventListener('pagehide', save);
-</script>
-</body>
-</html>
+  $('tsum').textContent = total+'
