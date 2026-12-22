@@ -371,4 +371,49 @@ function showTeacher(){
     sum += '<div class="row"><span>'+esc(L.n)+'</span><span class="s">'+n+' / '+a.length+'</span></div>';
   });
   $('tname').textContent = S.name || 'No name yet';
-  $('tsum').textContent = total+'
+  $('tsum').textContent = total+' videos completed';
+  $('tnow').textContent = 'Shown on '+new Date().toLocaleString();
+  $('trows').innerHTML = '<h3>Playlists</h3>'+sum+'<h3>Videos watched</h3>'+(rows || '<div class="row"><span>Nothing watched yet</span></div>');
+  $('teachov').classList.add('show');
+}
+$('tclose').onclick = function(){ $('teachov').classList.remove('show') };
+$('trename').onclick = function(){ $('nameinp').value = S.name; $('nameov').classList.add('show'); $('nameinp').focus(); };
+
+// ---- Update notices ----
+var NATIVE = !!(window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform());
+function newer(a,b){ var x=String(a).split('.').map(Number), y=String(b).split('.').map(Number); for(var i=0;i<3;i++){ var p=x[i]||0,q2=y[i]||0; if(p>q2) return true; if(p<q2) return false; } return false; }
+function showUpdate(head, text, btn, href, key){
+  var b = $('upd');
+  b.innerHTML = '<b>'+esc(head)+'</b><span>'+esc(text)+'</span><div><button id="updgo">'+esc(btn)+'</button><button id="updno">Later</button></div>';
+  b.style.display = 'block';
+  $('updgo').onclick = function(){ b.style.display='none'; if(href){ location.href = href; } else { location.reload(); } };
+  $('updno').onclick = function(){ b.style.display='none'; if(key){ S.skip = key; save(); } };
+}
+function checkUpdates(){
+  fetch('version.json?t='+Date.now(), {cache:'no-store'}).then(function(r){return r.json()}).then(function(j){
+    if(NATIVE){
+      var m = /SoundsOfZionApp\/([\d.]+)/.exec(navigator.userAgent), have = m ? m[1] : '1.0';
+      if(j.apk && newer(j.apk, have) && S.skip !== 'apk'+j.apk){
+        showUpdate('Update available', 'Version '+j.apk+' of Sounds of Zion is ready. '+(j.notes||''), 'Download update', j.apkUrl, 'apk'+j.apk);
+        return;
+      }
+    }
+    if(j.web && j.web !== WEB_VERSION && S.skip !== 'web'+j.web){
+      showUpdate('New version ready', 'Sounds of Zion has been improved. Refresh to get the latest version.', 'Refresh', '', 'web'+j.web);
+    }
+  }).catch(function(){});
+}
+setTimeout(checkUpdates, 3000);
+document.addEventListener('visibilitychange', function(){ if(!document.hidden) checkUpdates(); else save(); });
+
+// ---- Install as app ----
+var dip = null;
+window.addEventListener('beforeinstallprompt', function(e){ e.preventDefault(); dip = e; $('install').style.display = 'inline-block'; });
+$('install').onclick = function(){ if(dip){ dip.prompt(); dip = null; $('install').style.display = 'none'; } };
+window.addEventListener('appinstalled', function(){ $('install').style.display = 'none'; });
+if('serviceWorker' in navigator){ window.addEventListener('load', function(){ navigator.serviceWorker.register('sw.js').catch(function(){}); }); }
+window.addEventListener('pagehide', save);
+renderCur();
+</script>
+</body>
+</html>
